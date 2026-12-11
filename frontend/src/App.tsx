@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { GetBatteryStats, GetSystemTemperatures } from '../wailsjs/go/main/App';
+import { GetBatteryStats, GetProcessPowerStats, GetSystemTemperatures } from '../wailsjs/go/main/App';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
 
 interface BatteryStats {
@@ -10,6 +10,15 @@ interface BatteryStats {
   fullCapacity: number;
   timeRemainingMin: number;
   isBatteryPresent: boolean;
+}
+
+interface ProcessPowerStat {
+  pid: number;
+  name: string;
+  powerMW: number;
+  energyShare: number;
+  cpuPercent: number;
+  memoryMB: number;
 }
 
 interface HistoryPoint {
@@ -59,6 +68,13 @@ const IconClock = ({ size = 14 }: { size?: number }) => (
   </svg>
 );
 
+const IconCpu = ({ size = 14 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="4" y="4" width="8" height="8" rx="1" />
+    <path d="M6 1.5v2.5M10 1.5v2.5M6 12v2.5M10 12v2.5M1.5 6H4M1.5 10H4M12 6h2.5M12 10h2.5" />
+  </svg>
+);
+
 const IconChevron = ({ size = 10 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
     <path d="M3 4l2 2 2-2" />
@@ -69,7 +85,8 @@ const IconChevron = ({ size = 10 }: { size?: number }) => (
 export default function App() {
   const [stats, setStats] = useState<BatteryStats | null>(null);
   const [temps, setTemps] = useState<any[]>([]);
-  const [page, setPage] = useState<'battery' | 'temps'>('battery');
+  const [processes, setProcesses] = useState<ProcessPowerStat[]>([]);
+  const [page, setPage] = useState<'battery' | 'temps' | 'processes'>('battery');
   const [history, setHistory] = useState<HistoryPoint[]>([]);
   const tickRef = useRef(0);
   const chartWrapperRef = useRef<HTMLDivElement>(null);
@@ -94,14 +111,16 @@ export default function App() {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const [batteryData, tempsData] = await Promise.all([
+        const [batteryData, tempsData, procData] = await Promise.all([
           GetBatteryStats(),
-          GetSystemTemperatures()
+          GetSystemTemperatures(),
+          GetProcessPowerStats().catch(() => [])
         ]);
 
         const batteryStats = batteryData as BatteryStats;
         setStats(batteryStats);
         setTemps(tempsData || []);
+        setProcesses((procData || []) as ProcessPowerStat[]);
 
         tickRef.current += 1;
         const seconds = tickRef.current;
@@ -186,7 +205,7 @@ export default function App() {
       height: '100vh',
       display: 'flex',
       flexDirection: 'column',
-      padding: '12px 16px 14px',
+      padding: '12px 14px 14px',
       gap: 0,
       overflow: 'hidden',
     }}>
@@ -195,17 +214,18 @@ export default function App() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
+        gap: 8,
         marginBottom: 14,
         // @ts-ignore
         '--wails-draggable': 'drag',
       } as any}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
           {/* App title */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-            <IconZap size={15} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0 }}>
+            <IconZap size={13} />
             <span style={{
               fontFamily: 'var(--font-display)',
-              fontSize: 14,
+              fontSize: 13,
               fontWeight: 700,
               color: 'var(--text-primary)',
               letterSpacing: '-0.01em',
@@ -218,15 +238,22 @@ export default function App() {
               className={`pivot-tab ${page === 'battery' ? 'active' : ''}`}
               onClick={() => setPage('battery')}
             >
-              <IconBattery size={12} />
+              <IconBattery size={11} />
               Battery
             </button>
             <button
               className={`pivot-tab ${page === 'temps' ? 'active' : ''}`}
               onClick={() => setPage('temps')}
             >
-              <IconThermometer size={12} />
+              <IconThermometer size={11} />
               Temps
+            </button>
+            <button
+              className={`pivot-tab ${page === 'processes' ? 'active' : ''}`}
+              onClick={() => setPage('processes')}
+            >
+              <IconCpu size={11} />
+              Processes
             </button>
           </div>
         </div>
@@ -455,7 +482,7 @@ export default function App() {
             </div>
           </div>
         </div>
-      ) : (
+      ) : page === 'temps' ? (
         /* ── Temperatures Page ── */
         <div style={{ flex: 1, overflow: 'auto', minHeight: 0 }} className="custom-scrollbar">
           {temps.length === 0 ? (
@@ -513,6 +540,108 @@ export default function App() {
               })}
             </div>
           )}
+        </div>
+      ) : (
+        /* ── Processes Page ── */
+        <div style={{ display: 'flex', flexDirection: 'column', flex: 1, gap: 8, minHeight: 0 }}>
+          {(() => {
+            const totalProcMW = processes.reduce((sum, p) => sum + (p.powerMW || 0), 0);
+            const totalDisp = totalProcMW >= 1000 ? `${(totalProcMW / 1000).toFixed(2)} W` : `${totalProcMW.toFixed(0)} mW`;
+            return (
+              <div className="acrylic-card" style={{ padding: '10px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span className="metric-label">
+                  <IconCpu size={12} />
+                  Active App Power ({processes.length})
+                </span>
+                <span className="metric-value" style={{ fontSize: 14, fontWeight: 600 }}>
+                  {totalDisp}
+                </span>
+              </div>
+            );
+          })()}
+
+          <div style={{ flex: 1, overflow: 'auto', minHeight: 0 }} className="custom-scrollbar">
+            {processes.length === 0 ? (
+              <div className="acrylic-card" style={{
+                padding: '32px 16px',
+                textAlign: 'center',
+                color: 'var(--text-tertiary)',
+                fontSize: 12,
+              }}>
+                Sampling process power telemetry…
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {processes.map((p) => {
+                  const pwrDisplay = p.powerMW >= 1000
+                    ? (p.powerMW / 1000).toFixed(2)
+                    : p.powerMW >= 10
+                      ? p.powerMW.toFixed(0)
+                      : p.powerMW.toFixed(1);
+                  const pwrUnit = p.powerMW >= 1000 ? 'W' : 'mW';
+                  const barPct = Math.min(100, Math.max(2, p.energyShare));
+                  const barColor = p.energyShare >= 35
+                    ? 'var(--discharge-color)'
+                    : p.energyShare >= 15
+                      ? '#e2b93b'
+                      : 'var(--accent)';
+
+                  return (
+                    <div key={p.pid} className="acrylic-card" style={{ padding: '9px 14px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 4 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, flex: 1 }}>
+                          <span
+                            title={p.name}
+                            style={{
+                              fontSize: 12,
+                              fontWeight: 500,
+                              color: 'var(--text-primary)',
+                              whiteSpace: 'nowrap',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                            }}
+                          >
+                            {p.name}
+                          </span>
+                          <span style={{
+                            fontSize: 10,
+                            color: 'var(--text-dimmed)',
+                            fontFamily: 'var(--font-mono)',
+                            flexShrink: 0,
+                          }}>
+                            #{p.pid}
+                          </span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexShrink: 0 }}>
+                          <span style={{ fontSize: 10, color: 'var(--text-tertiary)', fontVariantNumeric: 'tabular-nums' }}>
+                            {p.energyShare.toFixed(0)}%
+                          </span>
+                          <span className="metric-value" style={{ fontSize: 14, fontWeight: 600 }}>
+                            {pwrDisplay}<span className="unit">{pwrUnit}</span>
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="progress-track" style={{ marginBottom: 5 }}>
+                        <div
+                          className="progress-fill"
+                          style={{
+                            width: `${barPct}%`,
+                            background: barColor,
+                          }}
+                        />
+                      </div>
+
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 10.5, color: 'var(--text-tertiary)', fontVariantNumeric: 'tabular-nums' }}>
+                        <span>CPU {p.cpuPercent.toFixed(1)}%</span>
+                        <span>RAM {p.memoryMB.toFixed(0)} MB</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

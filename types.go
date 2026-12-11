@@ -1,5 +1,7 @@
 package main
 
+import "sort"
+
 // BatteryStats represents the battery metrics sent to the frontend.
 type BatteryStats struct {
 	ChargeRate       int     `json:"chargeRate"`       // mW (positive when charging, negative when discharging)
@@ -18,6 +20,16 @@ type TemperatureStat struct {
 	State       string  `json:"state"`
 }
 
+// ProcessPowerStat represents per-process power, CPU, and memory usage.
+type ProcessPowerStat struct {
+	PID         int     `json:"pid"`
+	Name        string  `json:"name"`
+	PowerMW     float64 `json:"powerMW"`
+	EnergyShare float64 `json:"energyShare"`
+	CPUPercent  float64 `json:"cpuPercent"`
+	MemoryMB    float64 `json:"memoryMB"`
+}
+
 func classifyTempState(celsius float64) string {
 	switch {
 	case celsius < 10:
@@ -33,4 +45,20 @@ func classifyTempState(celsius float64) string {
 	default:
 		return "Extremely Hot"
 	}
+}
+
+func sortAndCapProcesses(stats []ProcessPowerStat, limit int) []ProcessPowerStat {
+	sort.Slice(stats, func(i, j int) bool {
+		if stats[i].PowerMW != stats[j].PowerMW {
+			return stats[i].PowerMW > stats[j].PowerMW
+		}
+		if stats[i].CPUPercent != stats[j].CPUPercent {
+			return stats[i].CPUPercent > stats[j].CPUPercent
+		}
+		return stats[i].MemoryMB > stats[j].MemoryMB
+	})
+	if limit > 0 && len(stats) > limit {
+		return stats[:limit]
+	}
+	return stats
 }

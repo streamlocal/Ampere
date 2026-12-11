@@ -40,6 +40,28 @@ export namespace main {
 	        this.state = source["state"];
 	    }
 	}
+	export class ProcessPowerStat {
+	    pid: number;
+	    name: string;
+	    powerMW: number;
+	    energyShare: number;
+	    cpuPercent: number;
+	    memoryMB: number;
+
+	    static createFrom(source: any = {}) {
+	        return new ProcessPowerStat(source);
+	    }
+
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.pid = source["pid"];
+	        this.name = source["name"];
+	        this.powerMW = source["powerMW"];
+	        this.energyShare = source["energyShare"];
+	        this.cpuPercent = source["cpuPercent"];
+	        this.memoryMB = source["memoryMB"];
+	    }
+	}
 
 }
 

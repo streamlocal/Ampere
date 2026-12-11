@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+
+PackageIdentifier: streamlocal.Ampere
+PackageVersion: 1.1.0
+PackageLocale: en-US
+Publisher: Alex Kuszewski
+PublisherUrl: https://github.com/streamlocal
+PackageName: Ampere
+PackageUrl: https://github.com/streamlocal/Ampere
+License: MIT
+LicenseUrl: https://github.com/streamlocal/Ampere/blob/main/LICENSE
+ShortDescription: Lightweight cross-platform battery, thermal, and per-process power monitor
+Tags:
+  - battery
+  - power
+  - temperature
+  - thermal
+  - monitor
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

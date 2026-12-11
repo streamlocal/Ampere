@@ -6,6 +6,10 @@ export function GetBatteryStats() {
   return window['go']['main']['App']['GetBatteryStats']();
 }
 
+export function GetProcessPowerStats() {
+  return window['go']['main']['App']['GetProcessPowerStats']();
+}
+
 export function GetSystemTemperatures() {
   return window['go']['main']['App']['GetSystemTemperatures']();
 }

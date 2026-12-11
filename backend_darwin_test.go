@@ -4,6 +4,7 @@ package main
 
 import (
 	"encoding/json"
+	"os"
 	"testing"
 	"time"
 )
@@ -39,7 +40,11 @@ func TestMacBatteryAndThermalInfo(t *testing.T) {
 	t.Logf("TemperatureStats (%d sensors):\n%s", len(temps), string(tJSON))
 
 	if len(temps) == 0 {
-		t.Errorf("expected at least one thermal sensor reading")
+		if os.Getenv("CI") != "" {
+			t.Logf("skipping thermal sensor count assertion in CI VM")
+		} else {
+			t.Errorf("expected at least one thermal sensor reading")
+		}
 	}
 	for i := 1; i < len(temps); i++ {
 		if temps[i].TempCelsius > temps[i-1].TempCelsius {
@@ -61,4 +66,28 @@ func TestLiveOneSecondPowerUpdates(t *testing.T) {
 	if len(seen) < 2 {
 		t.Logf("warning: chargeRate did not change across 4s (unique=%d)", len(seen))
 	}
+}
+
+func TestMacProcessPowerInfo(t *testing.T) {
+	procs := GetProcessPowerInfo()
+	if len(procs) == 0 {
+		t.Fatalf("expected at least one process power entry")
+	}
+	pJSON, err := json.MarshalIndent(procs[:minInt(5, len(procs))], "", "  ")
+	if err != nil {
+		t.Fatalf("failed to marshal ProcessPowerStat: %v", err)
+	}
+	t.Logf("Top ProcessPowerStats (%d total):\n%s", len(procs), string(pJSON))
+	for i := 1; i < len(procs); i++ {
+		if procs[i].PowerMW > procs[i-1].PowerMW {
+			t.Errorf("processes not sorted descending by PowerMW at index %d: %v > %v", i, procs[i].PowerMW, procs[i-1].PowerMW)
+		}
+	}
+}
+
+func minInt(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }

@@ -35,3 +35,8 @@ func (a *App) GetBatteryStats() BatteryStats {
 func (a *App) GetSystemTemperatures() []TemperatureStat {
 	return GetThermalInfo()
 }
+
+// GetProcessPowerStats returns top processes sorted by current power consumption
+func (a *App) GetProcessPowerStats() []ProcessPowerStat {
+	return GetProcessPowerInfo()
+}

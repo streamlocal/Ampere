@@ -77,8 +77,8 @@
     }
     .pivot-tab {
         position: relative;
-        padding: 4px 14px;
-        font-size: 12px;
+        padding: 4px 7px;
+        font-size: 11px;
         font-weight: 500;
         color: var(--text-tertiary);
         background: transparent;
@@ -88,8 +88,9 @@
         transition: color 0.15s ease, background 0.15s ease;
         display: flex;
         align-items: center;
-        gap: 5px;
+        gap: 3.5px;
         line-height: 1;
+        white-space: nowrap;
     }
     .pivot-tab:hover {
         color: var(--text-secondary);
@@ -147,13 +148,15 @@
     .status-badge {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        padding: 3px 10px;
-        font-size: 11px;
+        gap: 4px;
+        padding: 3px 7px;
+        font-size: 10.5px;
         font-weight: 500;
-        letter-spacing: 0.02em;
+        letter-spacing: 0.01em;
         border-radius: 3px;
         border: 1px solid;
+        white-space: nowrap;
+        flex-shrink: 0;
     }
     .status-badge.charging {
         color: var(--charge-color);

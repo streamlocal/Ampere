@@ -4,6 +4,8 @@ import {main} from '../models';
 
 export function GetBatteryStats():Promise<main.BatteryStats>;
 
+export function GetProcessPowerStats():Promise<Array<main.ProcessPowerStat>>;
+
 export function GetSystemTemperatures():Promise<Array<main.TemperatureStat>>;
 
 export function Greet(arg1:string):Promise<string>;

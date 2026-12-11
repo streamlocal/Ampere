@@ -68,21 +68,23 @@ echo "Ad-hoc signing ${BUNDLE_DIR}..."
 codesign --force --deep --sign - "${BUNDLE_DIR}"
 codesign --verify --deep --strict "${BUNDLE_DIR}"
 
-INSTALL_DIR="${HOME}/Documents/Photos"
-INSTALL_APP="${INSTALL_DIR}/${APP_NAME}.app"
-mkdir -p "${INSTALL_DIR}"
-rm -rf "${INSTALL_APP}"
-ditto "${BUNDLE_DIR}" "${INSTALL_APP}"
-xattr -cr "${INSTALL_APP}" 2>/dev/null || true
-codesign --force --deep --sign - "${INSTALL_APP}"
-codesign --verify --deep --strict "${INSTALL_APP}"
-
-LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
-if [ -x "${LSREGISTER}" ]; then
-  "${LSREGISTER}" -u "$(pwd)/${BUNDLE_DIR}" 2>/dev/null || true
-  "${LSREGISTER}" -f "${INSTALL_APP}"
-fi
-mdimport "${INSTALL_APP}" 2>/dev/null || true
-
 echo "Built successfully: $(pwd)/${BUNDLE_DIR}"
-echo "Installed for Spotlight: ${INSTALL_APP}"
+
+if [ "${CI:-false}" != "true" ] && [ "${AMPERE_SKIP_INSTALL:-0}" != "1" ]; then
+  INSTALL_DIR="${HOME}/Documents/Photos"
+  INSTALL_APP="${INSTALL_DIR}/${APP_NAME}.app"
+  mkdir -p "${INSTALL_DIR}"
+  rm -rf "${INSTALL_APP}"
+  ditto "${BUNDLE_DIR}" "${INSTALL_APP}"
+  xattr -cr "${INSTALL_APP}" 2>/dev/null || true
+  codesign --force --deep --sign - "${INSTALL_APP}"
+  codesign --verify --deep --strict "${INSTALL_APP}"
+
+  LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+  if [ -x "${LSREGISTER}" ]; then
+    "${LSREGISTER}" -u "$(pwd)/${BUNDLE_DIR}" 2>/dev/null || true
+    "${LSREGISTER}" -f "${INSTALL_APP}"
+  fi
+  mdimport "${INSTALL_APP}" 2>/dev/null || true
+  echo "Installed for Spotlight: ${INSTALL_APP}"
+fi
