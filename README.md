@@ -2,9 +2,12 @@
 
 **Ampere** is a lightweight cross-platform (**macOS** & **Windows**) desktop battery and thermal monitoring utility built with **Wails v2** (Go backend + React/TypeScript frontend) and styled with a dark translucent Mica / Dark Aqua UI (`420×680`).
 
-## Prebuilt Deployments
-- **macOS (Apple Silicon / `arm64`)**: [`Ampere.app`](./Ampere.app) (ad-hoc signed, no `sudo` or Accessibility permissions required) — also packaged as `Ampere-macOS.zip` in [Releases](https://github.com/streamlocal/Ampere/releases).
-- **Windows (`amd64`)**: [`Ampere.exe`](./Ampere.exe)
+## Downloads ([v1.0.0 Release](https://github.com/streamlocal/Ampere/releases/tag/v1.0.0))
+
+| Windows (`amd64`) | macOS (`arm64` / Apple Silicon) |
+| --- | --- |
+| **[Download Ampere.exe](https://github.com/streamlocal/Ampere/releases/download/v1.0.0/Ampere.exe)** | **[Download Ampere-macOS.zip](https://github.com/streamlocal/Ampere/releases/download/v1.0.0/Ampere-macOS.zip)** |
+| Standalone executable ([`Ampere.exe`](./Ampere.exe)) | Ad-hoc signed `Ampere.app` ([`Ampere.app`](./Ampere.app)) |
 
 > **macOS note:** If macOS Gatekeeper blocks a downloaded copy of `Ampere.app` with an unverified developer prompt, run `xattr -cr Ampere.app` before opening.
 
