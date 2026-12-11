@@ -8,6 +8,6 @@ Commands:
 Installers:
   - Architecture: x64
     InstallerUrl: https://github.com/streamlocal/Ampere/releases/download/v1.1.0/Ampere.exe
-    InstallerSha256: 0000000000000000000000000000000000000000000000000000000000000000
+    InstallerSha256: 9A45C6BC68A1281FF62CC50D6C7E482C0C7E74C0F919DCF8568FD5EA15CFE3DB
 ManifestType: installer
 ManifestVersion: 1.6.0

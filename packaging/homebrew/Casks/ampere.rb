@@ -1,6 +1,6 @@
 cask "ampere" do
   version "1.1.0"
-  sha256 :no_check # Updated automatically once v1.1.0 CI checksum is published
+  sha256 "aadeafddc93ade23d9b931b2a1d9218f5594994832403f4a0efd96f2b2a28c06"
 
   url "https://github.com/streamlocal/Ampere/releases/download/v#{version}/Ampere-macOS.zip"
   name "Ampere"
