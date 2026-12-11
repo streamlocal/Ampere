@@ -1,0 +1,237 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===================================================
+   Ampere — Windows Fluent / Mica Design Tokens
+   =================================================== */
+
+@layer base {
+    :root {
+        /* Mica-style background layers */
+        --mica-base: rgba(32, 32, 32, 0.72);
+        --mica-card: rgba(255, 255, 255, 0.035);
+        --mica-card-hover: rgba(255, 255, 255, 0.055);
+        --mica-border: rgba(255, 255, 255, 0.06);
+        --mica-border-subtle: rgba(255, 255, 255, 0.04);
+        --mica-inner-glow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+        
+        /* System accent palette — Electric Teal / System Blue */
+        --accent: #60b4dc;
+        --accent-dim: rgba(96, 180, 220, 0.6);
+        --accent-subtle: rgba(96, 180, 220, 0.12);
+        --accent-glow: rgba(96, 180, 220, 0.06);
+        
+        /* State colors — muted, professional */
+        --charge-color: #4ecca3;
+        --charge-dim: rgba(78, 204, 163, 0.5);
+        --charge-subtle: rgba(78, 204, 163, 0.1);
+        --discharge-color: #e8786a;
+        --discharge-dim: rgba(232, 120, 106, 0.5);
+        --discharge-subtle: rgba(232, 120, 106, 0.1);
+        --idle-color: #8b8fa3;
+        
+        /* Text hierarchy */
+        --text-primary: #f0f0f3;
+        --text-secondary: #a0a3b1;
+        --text-tertiary: #6b6f80;
+        --text-dimmed: #50536a;
+        
+        /* Typography */
+        --font-display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+        --font-body: 'Segoe UI Variable Text', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+        --font-mono: 'Cascadia Code', 'Consolas', 'SF Mono', monospace;
+    }
+}
+
+@layer components {
+    /* Mica app surface */
+    .mica-surface {
+        background:
+            linear-gradient(180deg, rgba(40, 40, 45, 0.85) 0%, rgba(28, 28, 32, 0.92) 100%);
+        backdrop-filter: blur(80px) saturate(150%);
+        -webkit-backdrop-filter: blur(80px) saturate(150%);
+    }
+    
+    /* Acrylic card */
+    .acrylic-card {
+        background: var(--mica-card);
+        border: 1px solid var(--mica-border);
+        border-radius: 6px;
+        box-shadow: var(--mica-inner-glow);
+        transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .acrylic-card:hover {
+        background: var(--mica-card-hover);
+    }
+    
+    /* Pivot tab switcher (Windows Segmented Control) */
+    .pivot-control {
+        display: inline-flex;
+        align-items: stretch;
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid var(--mica-border);
+        border-radius: 5px;
+        padding: 2px;
+        gap: 1px;
+    }
+    .pivot-tab {
+        position: relative;
+        padding: 4px 14px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-tertiary);
+        background: transparent;
+        border: none;
+        border-radius: 3px;
+        cursor: pointer;
+        transition: color 0.15s ease, background 0.15s ease;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        line-height: 1;
+    }
+    .pivot-tab:hover {
+        color: var(--text-secondary);
+        background: rgba(255, 255, 255, 0.03);
+    }
+    .pivot-tab.active {
+        color: var(--text-primary);
+        background: rgba(255, 255, 255, 0.06);
+    }
+    .pivot-tab.active::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 16px;
+        height: 2px;
+        background: var(--accent);
+        border-radius: 1px;
+    }
+    
+    /* Metric row — compact label + value */
+    .metric-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        padding: 6px 0;
+    }
+    .metric-row + .metric-row {
+        border-top: 1px solid var(--mica-border-subtle);
+    }
+    .metric-label {
+        font-family: var(--font-body);
+        font-size: 12px;
+        font-weight: 400;
+        color: var(--text-tertiary);
+        letter-spacing: 0.01em;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .metric-value {
+        font-family: var(--font-display);
+        font-variant-numeric: tabular-nums;
+        color: var(--text-primary);
+    }
+    .metric-value .unit {
+        font-size: 0.72em;
+        font-weight: 400;
+        color: var(--text-tertiary);
+        margin-left: 2px;
+    }
+    
+    /* Status badge */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 10px;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        border-radius: 3px;
+        border: 1px solid;
+    }
+    .status-badge.charging {
+        color: var(--charge-color);
+        background: var(--charge-subtle);
+        border-color: rgba(78, 204, 163, 0.15);
+    }
+    .status-badge.discharging {
+        color: var(--discharge-color);
+        background: var(--discharge-subtle);
+        border-color: rgba(232, 120, 106, 0.15);
+    }
+    .status-badge.idle {
+        color: var(--idle-color);
+        background: rgba(139, 143, 163, 0.08);
+        border-color: rgba(139, 143, 163, 0.12);
+    }
+    
+    /* Thin progress bar */
+    .progress-track {
+        width: 100%;
+        height: 2px;
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 1px;
+        overflow: hidden;
+    }
+    .progress-fill {
+        height: 100%;
+        border-radius: 1px;
+        transition: width 0.5s ease;
+    }
+    
+    /* Section header */
+    .section-header {
+        font-family: var(--font-body);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-tertiary);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding-bottom: 6px;
+        margin-bottom: 2px;
+    }
+    
+    /* Temperature state badges */
+    .temp-state {
+        font-size: 10px;
+        font-weight: 600;
+        padding: 2px 7px;
+        border-radius: 3px;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+    }
+    .temp-normal { color: var(--charge-color); background: var(--charge-subtle); }
+    .temp-warm { color: #e2b93b; background: rgba(226, 185, 59, 0.1); }
+    .temp-hot { color: #e8956a; background: rgba(232, 149, 106, 0.1); }
+    .temp-extreme { color: #e8786a; background: var(--discharge-subtle); }
+    .temp-cool { color: var(--accent); background: var(--accent-subtle); }
+    
+    /* Sparkline thin bar */
+    .sparkline-bar {
+        height: 2px;
+        border-radius: 1px;
+        transition: width 0.4s ease;
+        min-width: 2px;
+    }
+    
+    /* Custom scrollbar */
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 2px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.14);
+    }
+}

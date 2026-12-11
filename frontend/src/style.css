@@ -1,0 +1,28 @@
+/* === Ampere — Windows System Tool Design System === */
+
+html {
+    background-color: transparent;
+    color: #e4e4e7;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+    overflow: hidden;
+}
+
+#root {
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* Selection */
+::selection {
+    background: rgba(96, 180, 220, 0.3);
+}
