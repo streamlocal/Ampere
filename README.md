@@ -57,6 +57,7 @@ Unlike Electron-based monitors that bundle a full Chromium runtime (~150–300 M
 - **Per-Process Power (`Processes` tab)**
   - **macOS:** Samples nanojoule energy deltas (`ri_energy_nj`), Mach CPU time, and physical memory footprint (`ri_phys_footprint`) via `proc_pid_rusage` (`RUSAGE_INFO_V6`) without `sudo`
   - **Windows:** Samples per-process CPU time (`GetProcessTimes`) and memory (`GetProcessMemoryInfo`) via Win32 APIs and apportions active system power draw without admin privileges
+- **Battery-less desktops:** The Battery tab shows unavailable telemetry while the Temps and Processes tabs remain accessible. Windows process-power values use a CPU-based estimate when battery discharge data is unavailable.
 
 ## Source Architecture
 
