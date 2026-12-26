@@ -153,19 +153,10 @@ export default function App() {
     );
   }
 
-  if (!stats.isBatteryPresent) {
-    return (
-      <div className="mica-surface" style={{ height: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
-        <span style={{ color: '#e2b93b', fontSize: 28 }}>⚠</span>
-        <span style={{ color: 'var(--text-primary)', fontWeight: 600, fontSize: 15 }}>No Battery Detected</span>
-        <span style={{ color: 'var(--text-tertiary)', fontSize: 12 }}>This system does not appear to have a battery.</span>
-      </div>
-    );
-  }
-
   const isCharging = stats.powerState === "Charging";
   const isDischarging = stats.powerState === "Discharging";
   const isAcPlugged = stats.powerState === "AC Plugged In";
+  const statusLabel = stats.isBatteryPresent ? stats.powerState : 'No Battery';
 
   // Determine accent based on state
   const absRate = Math.abs(stats.chargeRate);
@@ -263,12 +254,22 @@ export default function App() {
           {isCharging && <IconZap size={10} />}
           {isAcPlugged && <IconPlug size={10} />}
           {isDischarging && <IconBattery size={10} />}
-          {stats.powerState}
+          {statusLabel}
         </div>
       </header>
 
       {/* ── Content ── */}
       {page === 'battery' ? (
+        !stats.isBatteryPresent ? (
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 0 }}>
+            <div className="acrylic-card" style={{ width: '100%', padding: '32px 16px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+              <span style={{ color: '#e2b93b', fontSize: 28 }}>⚠</span>
+              <span style={{ color: 'var(--text-primary)', fontWeight: 600, fontSize: 15 }}>No Battery Detected</span>
+              <span style={{ color: 'var(--text-tertiary)', fontSize: 12 }}>Battery telemetry is unavailable on this system.</span>
+              <span style={{ color: 'var(--text-tertiary)', fontSize: 12 }}>Temperature and per-process monitoring are still available.</span>
+            </div>
+          </div>
+        ) : (
         <div style={{ display: 'flex', flexDirection: 'column', flex: 1, gap: 10, minHeight: 0 }}>
 
           {/* Top row: two columns */}
@@ -482,6 +483,7 @@ export default function App() {
             </div>
           </div>
         </div>
+        )
       ) : page === 'temps' ? (
         /* ── Temperatures Page ── */
         <div style={{ flex: 1, overflow: 'auto', minHeight: 0 }} className="custom-scrollbar">
